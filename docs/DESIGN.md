@@ -11,7 +11,9 @@ fixes; the rounds after it found two more, a plan blind to a release
 published since the day's first and dependencies re-pointed between versions
 the lock already held, which 0.1.3 fixes; and its first pins, asked again
 before their review dates, which 0.1.4 fixes. 0.1.5 parses the sources with
-syn 3, every plan byte for byte as it was. The decisions that were not
+syn 3, every plan byte for byte as it was; 0.1.6 plans the graph cargo resolves
+the lock with, every feature of every member on, where a crate only a feature
+reaches had been counted as joining the lock. The decisions that were not
 obvious each have an ADR under `docs/ADRs/`.
 
 ## The question
@@ -1257,7 +1259,7 @@ document's keys and holds each to a field of the guide.
 {
   "schema": 1,
   "command": "guide",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "round": ["1. Run `cargo ripe4rust plan --format json > plan.json`.", "..."],
   "commands": [
     { "usage": "cargo ripe4rust check <unit> --plan <file> [--format table|json]",

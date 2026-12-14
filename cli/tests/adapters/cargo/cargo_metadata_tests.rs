@@ -17,7 +17,14 @@ use ripe4rust_core::values::requirement::Requirement;
 use ripe4rust_core::values::version::Version;
 use std::path::PathBuf;
 
-const METADATA: [&str; 5] = ["cargo", "metadata", "--format-version", "1", "--locked"];
+const METADATA: [&str; 6] = [
+    "cargo",
+    "metadata",
+    "--format-version",
+    "1",
+    "--locked",
+    "--all-features",
+];
 
 fn recorded() -> ReplayRunner {
     ReplayRunner::new()
@@ -35,6 +42,7 @@ fn recorded() -> ReplayRunner {
                 "--format-version",
                 "1",
                 "--locked",
+                "--all-features",
                 "--filter-platform",
                 "thumbv7em-none-eabihf",
             ],
@@ -86,6 +94,7 @@ fn reached_by_a_target_without_a_lock_is_lock_missing() {
             "--format-version",
             "1",
             "--locked",
+            "--all-features",
             "--filter-platform",
             "thumbv7em-none-eabihf",
         ],
@@ -109,6 +118,9 @@ fn reached_by_a_target_without_a_lock_is_lock_missing() {
     );
 }
 
+// Every feature of every member, as cargo resolves the lock: read under the members' default features, a crate
+// only a feature reaches is missing from the plan, and once the lock first moves `check` counts it as joining a lock
+// it was always in -- etheram-embassy's fugit, gcd, stm32-hrtim and stm32h7 against ripe4rust 0.1.5.
 #[test]
 fn read_asks_cargo_for_the_locked_graph() {
     // Arrange
@@ -120,7 +132,9 @@ fn read_asks_cargo_for_the_locked_graph() {
     // Assert
     assert_eq!(
         runner.commands(),
-        vec![String::from("cargo metadata --format-version 1 --locked")]
+        vec![String::from(
+            "cargo metadata --format-version 1 --locked --all-features"
+        )]
     );
     assert_eq!(runner.calls.borrow()[0].dir, root());
 }
@@ -266,6 +280,7 @@ fn read_offline_asks_cargo_to_stay_offline() {
             "--format-version",
             "1",
             "--locked",
+            "--all-features",
             "--offline",
         ],
         printed(

@@ -11,10 +11,14 @@ use ripe4rust_core::inputs::workspace::Workspace;
 use ripe4rust_core::traits::workspace_metadata::WorkspaceMetadata;
 use std::path::PathBuf;
 
-/// `cargo metadata --format-version 1 --locked`: the members and the lock,
-/// and with `--filter-platform` which crates a target's build resolves.
+/// `cargo metadata --format-version 1 --locked --all-features`: the members and
+/// the lock, and with `--filter-platform` which crates a target's build resolves.
 /// `--locked` keeps the lock file as it is -- one it would have to write is
 /// `lock-outdated` --, and `--offline` the network out of an offline plan.
+/// `--all-features` reads the graph cargo resolves the lock with, every feature
+/// of every member on: under the default features alone a crate only a feature
+/// reaches was missing from the plan, and once the lock first moved `check`
+/// counted it as joining a lock it had always been in.
 pub struct CargoMetadata<'a> {
     runner: &'a dyn CommandRunner,
     dir: PathBuf,
@@ -31,9 +35,15 @@ impl<'a> CargoMetadata<'a> {
     }
 
     fn metadata(&self, filter: &[&str]) -> Result<String, PortFailure> {
-        let mut args = ["metadata", "--format-version", "1", "--locked"]
-            .map(String::from)
-            .to_vec();
+        let mut args = [
+            "metadata",
+            "--format-version",
+            "1",
+            "--locked",
+            "--all-features",
+        ]
+        .map(String::from)
+        .to_vec();
         if self.offline {
             args.push(String::from("--offline"));
         }
