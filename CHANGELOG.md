@@ -11,6 +11,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `cargo ripe4rust plan` plans each compatible move and the round applies it under both stages; a blind sync inside
   them moved more than the upgrade being checked.
 
+### Fixed
+- `plan` reads the workspace's graph with `cargo metadata --all-features`, the graph cargo resolves the lock with,
+  every feature of every member on. Under the members' default features a crate only a feature reaches was missing
+  from the plan, and `check`, which reads `Cargo.lock` as it stands, counted it as joining the lock once a unit moved
+  it: every unit applied in a workspace holding such crates came back "not as planned" -- etheram-embassy's fugit,
+  gcd, stm32-hrtim and stm32h7, through its boards' features. Such a crate is now planned like any other, and a
+  target beyond the gates that reaches it only through a feature is counted as reaching it.
+
+### Security
+- The lock `cargo install --locked` builds with: serde_json 1.0.157, clearing RUSTSEC-2026-0649, RUSTSEC-2026-0650
+  and RUSTSEC-2026-0659, and serde, serde_core and serde_derive off the yanked 1.0.229.
+
 ## [0.1.5] — 2026-11-28
 
 What the round after 0.1.4 took from ripe4rust's own plan: syn 3 inside the cli, every plan byte for byte as it was,

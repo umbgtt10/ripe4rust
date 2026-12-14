@@ -85,7 +85,15 @@ pub fn recorded(offline: bool) -> ReplayRunner {
         )
         .reply(
             &[
-                ["cargo", "metadata", "--format-version", "1", "--locked"].as_slice(),
+                [
+                    "cargo",
+                    "metadata",
+                    "--format-version",
+                    "1",
+                    "--locked",
+                    "--all-features",
+                ]
+                .as_slice(),
                 if offline { &["--offline"] } else { &[] },
             ]
             .concat(),
@@ -96,7 +104,15 @@ pub fn recorded(offline: bool) -> ReplayRunner {
         )
         .reply(
             &[
-                ["cargo", "metadata", "--format-version", "1", "--locked"].as_slice(),
+                [
+                    "cargo",
+                    "metadata",
+                    "--format-version",
+                    "1",
+                    "--locked",
+                    "--all-features",
+                ]
+                .as_slice(),
                 if offline { &["--offline"] } else { &[] },
                 &["--filter-platform", "thumbv7em-none-eabihf"],
             ]
