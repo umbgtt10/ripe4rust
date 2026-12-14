@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.6] — 2026-12-14
+
+The first round in a workspace with crates only a feature reaches: `check` counted them as joining the lock, and every
+unit applied there came back "not as planned". The plan now reads the graph cargo resolves the lock with. The core's API
+is unchanged.
+
 ### Removed
 - `just sync` and `cargo xtask sync`: stage 1 no longer starts with `cargo update`, serge4rust's `CargoUpdateGate`.
   `cargo ripe4rust plan` plans each compatible move and the round applies it under both stages; a blind sync inside
