@@ -55,6 +55,21 @@ fn of_a_crate_used_at_two_versions_judges_it_from_the_oldest() {
 }
 
 #[test]
+fn of_leaves_out_a_dependency_sharing_only_a_version_with_a_registry_package() {
+    // Arrange
+    let workspace = Workspace {
+        members: vec![member("app", vec![on("app-core", "0.1.0")])],
+        lock: vec![locked("anyhow", "0.1.0")],
+    };
+
+    // Act
+    let direct = DirectDependencies.of(&workspace);
+
+    // Assert
+    assert_eq!(direct, Vec::new());
+}
+
+#[test]
 fn of_leaves_out_a_dependency_the_lock_holds_no_registry_package_for() {
     // Arrange
     let workspace = Workspace {

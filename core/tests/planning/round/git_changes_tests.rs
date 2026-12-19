@@ -59,3 +59,28 @@ fn unexplained_are_the_sources_moved_that_no_move_applied_accounts_for() {
         [vec![moved("9625c3d2", "deadbeef")], Vec::new()]
     );
 }
+
+#[test]
+fn unexplained_of_a_move_applied_to_another_source_or_rev_keeps_the_source() {
+    // Arrange
+    let changes = GitChanges::new(&git_at("9625c3d2"), &git_at("deadbeef"));
+    let elsewhere = GitSource {
+        source: String::from("https://github.com/example/other?branch=main"),
+        ..moved("9625c3d2", "deadbeef")
+    };
+
+    // Act
+    let unexplained = [
+        changes.unexplained(&[elsewhere]),
+        changes.unexplained(&[moved("9625c3d2", "ce129c85")]),
+    ];
+
+    // Assert
+    assert_eq!(
+        unexplained,
+        [
+            vec![moved("9625c3d2", "deadbeef")],
+            vec![moved("9625c3d2", "deadbeef")]
+        ]
+    );
+}

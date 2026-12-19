@@ -57,6 +57,24 @@ fn assign_gives_a_breaking_unit_the_concern_its_target_clears() {
     assert_eq!(assigned, vec![Vec::new(), vec![concern]]);
 }
 
+// A dependent holds back the prost move only: the prost-derive move beside
+// it, at the same versions, still clears the concern against prost-derive.
+#[test]
+fn assign_gives_a_concern_to_an_unheld_move_at_the_versions_of_a_held_one() {
+    // Arrange
+    let workspace = held_by_tonic();
+    let concern = advisory("RUSTSEC-2026-0008", "prost-derive", "0.13.5", ">=0.14");
+    let mut unit = breaking("prost", "0.13.5", "0.14.6");
+    unit.moves.push(moved("prost-derive", "0.13.5", "0.14.6"));
+
+    // Act
+    let assigned =
+        Clearing::new(vec![concern.clone()], Dependents::new(&workspace)).assign(&[unit]);
+
+    // Assert
+    assert_eq!(assigned, vec![vec![concern]]);
+}
+
 #[test]
 fn assign_gives_a_concern_to_the_first_unit_that_clears_it() {
     // Arrange

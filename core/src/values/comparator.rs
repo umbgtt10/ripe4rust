@@ -24,10 +24,12 @@ impl Comparator {
         } else {
             Op::split(trimmed)
         };
+        let bare = rest.len() == trimmed.len();
         let rest = rest.trim();
         let (op, rest) = match rest.strip_suffix(".*") {
-            Some(stripped) if op == Op::Caret => (Op::Exact, stripped),
-            _ => (op, rest),
+            Some(stripped) if bare => (Op::Exact, stripped),
+            Some(stripped) => (op, stripped),
+            None => (op, rest),
         };
         let version = PartialVersion::parse(rest).map_err(|_| ParseFailure {
             text: String::from(text),

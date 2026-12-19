@@ -141,6 +141,23 @@ fn raises_of_a_target_declaring_no_rust_version_are_none() {
 }
 
 #[test]
+fn raises_of_users_already_declaring_the_rust_version_needed_are_none() {
+    // Arrange
+    let mut surveyed = surveyed();
+    for member in &mut surveyed.workspace.members {
+        member.rust_version = Some(PartialVersion::parse("1.88").expect("a rust-version"));
+    }
+    let (histories, toolchain) = (histories(&surveyed), toolchain(&surveyed));
+    let context = PlanContext::new(&surveyed, &histories, &toolchain);
+
+    // Act
+    let raises = Exposure::new(&context).raises(&breaking("widget", "1.4.0", "2.1.0"));
+
+    // Assert
+    assert_eq!(raises, Vec::new());
+}
+
+#[test]
 fn unknown_in_of_a_compatible_unit_is_empty() {
     // Arrange
     let mut surveyed = surveyed();

@@ -5,6 +5,7 @@
 use crate::support::policy_trees::at;
 use crate::support::policy_trees::entry;
 use crate::support::policy_trees::text;
+use crate::support::policy_trees::texts;
 use ripe4rust_core::diagnostics::diagnostic::Diagnostic;
 use ripe4rust_core::diagnostics::diagnostic_code::DiagnosticCode;
 use ripe4rust_core::diagnostics::severity::Severity;
@@ -48,6 +49,26 @@ fn read_of_a_hold_neither_line_nor_all_is_invalid() {
         codes(&reading.diagnostics),
         vec![DiagnosticCode::PolicyInvalidValue]
     );
+}
+
+#[test]
+fn read_of_a_pin_holding_its_line_by_name_holds_the_line() {
+    // Arrange
+    let entry = pin(
+        "syn",
+        vec![
+            entry("reason", text("a migration of the visitors"), 41),
+            entry("review", text("2027-01-31"), 41),
+            entry("hold", text("line"), 41),
+        ],
+    );
+
+    // Act
+    let reading = PinReader.read(&entry);
+
+    // Assert
+    assert_eq!(reading.value.map(|pin| pin.hold), Some(Hold::Line));
+    assert_eq!(reading.diagnostics, []);
 }
 
 #[test]
@@ -176,6 +197,28 @@ fn read_of_a_pin_with_a_reason_and_a_review_date_holds_the_line() {
         })
     );
     assert_eq!(reading.diagnostics, []);
+}
+
+#[test]
+fn read_of_a_pin_with_a_reason_that_is_not_a_text_says_the_value_is_invalid() {
+    // Arrange
+    let entry = pin(
+        "syn",
+        vec![
+            entry("reason", texts(&["a", "migration"]), 41),
+            entry("review", text("2027-01-31"), 41),
+        ],
+    );
+
+    // Act
+    let reading = PinReader.read(&entry);
+
+    // Assert
+    assert_eq!(reading.value, None);
+    assert_eq!(
+        codes(&reading.diagnostics),
+        vec![DiagnosticCode::PolicyInvalidValue]
+    );
 }
 
 #[test]

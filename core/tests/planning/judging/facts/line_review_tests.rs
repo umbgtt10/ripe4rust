@@ -30,6 +30,23 @@ fn behind_counts_the_candidate_lines_past_the_one_in_use() {
 }
 
 #[test]
+fn behind_of_a_unit_on_the_newest_line_is_zero() {
+    // Arrange
+    let (surveyed, toolchain) = (surveyed(), toolchain(&surveyed()));
+    let histories = histories(&surveyed);
+    let context = PlanContext::new(&surveyed, &histories, &toolchain);
+
+    // Act
+    let behind = LineReview::new(&context).behind(&compatible(
+        "widget",
+        vec![moved("widget", "2.0.1", "2.1.0")],
+    ));
+
+    // Assert
+    assert_eq!(behind, 0);
+}
+
+#[test]
 fn in_use_of_a_unit_is_the_line_of_its_version() {
     // Arrange
     let (surveyed, toolchain) = (surveyed(), toolchain(&surveyed()));

@@ -84,6 +84,22 @@ fn changes_of_lines_moved_down_the_file_are_none() {
 }
 
 #[test]
+fn changes_of_two_lines_of_one_key_as_written_are_none() {
+    // Arrange
+    let twice = vec![
+        written(at("Cargo.toml", 10), "version", "1.0"),
+        written(at("Cargo.toml", 20), "version", "2.0"),
+    ];
+    let changes = LineChanges::new(&twice, &twice);
+
+    // Act
+    let found = changes.changes();
+
+    // Assert
+    assert_eq!(found, Vec::new());
+}
+
+#[test]
 fn made_of_an_edit_is_whether_its_line_now_reads_its_value() {
     // Arrange
     let changes = LineChanges::new(&lines(), &lines_with(&[(22, "0.14.0")]));
@@ -98,6 +114,18 @@ fn made_of_an_edit_is_whether_its_line_now_reads_its_value() {
 
     // Assert
     assert_eq!(made, [true, false, false]);
+}
+
+#[test]
+fn now_of_a_key_at_another_key_s_line_is_none() {
+    // Arrange
+    let changes = LineChanges::new(&lines(), &lines());
+
+    // Act
+    let now = changes.now(&at("Cargo.toml", 21), "gadget");
+
+    // Assert
+    assert_eq!(now, None);
 }
 
 #[test]

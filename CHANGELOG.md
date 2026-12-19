@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- A requirement with an operator before a wildcard, `>=1.2.*` or `^1.2.*`, keeps its operator, as cargo reads it:
+  `>=1.2.*` is `>=1.2` and `^1.2.*` is `^1.2`. `>=1.2.*` failed to parse, and `^1.2.*` was read as `1.2.*`, the
+  minor's line only. A bare `1.2.*` is still its line.
+
 ## [0.1.6] — 2026-12-14
 
 The first round in a workspace with crates only a feature reaches: `check` counted them as joining the lock, and every

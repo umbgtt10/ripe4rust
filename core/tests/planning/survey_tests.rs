@@ -24,6 +24,7 @@ use ripe4rust_core::inputs::policy_value::PolicyValue;
 use ripe4rust_core::inputs::port_failure::PortFailure;
 use ripe4rust_core::inputs::source_scan::unparsed_file::UnparsedFile;
 use ripe4rust_core::inputs::toolchain_file::ToolchainFile;
+use ripe4rust_core::planning::findings::Findings;
 use ripe4rust_core::planning::pins_and_policy::hold::Hold;
 use ripe4rust_core::planning::pins_and_policy::pin::Pin;
 use ripe4rust_core::planning::pins_and_policy::release_condition::ReleaseCondition;
@@ -485,6 +486,27 @@ fn warnings_name_absent_pins_an_old_cache_and_unparsed_files() {
             DiagnosticCode::SourceUnparsed,
         ]
     );
+}
+
+#[test]
+fn warnings_name_only_the_pin_on_a_crate_the_lock_lacks() {
+    // Arrange
+    let fakes = FakePorts::new();
+    let mut surveyed = surveyed();
+    surveyed.policy.pins = vec![pin("gone"), pin("rust"), pin("widget")];
+
+    // Act
+    let warnings = Survey::new(fakes.ports()).warnings(
+        &surveyed.policy,
+        &surveyed.workspace,
+        &[],
+        surveyed.scan.as_ref(),
+        surveyed.today,
+        surveyed.today,
+    );
+
+    // Assert
+    assert_eq!(warnings, vec![Findings.pin_for_absent_crate(&pin("gone"))]);
 }
 
 #[test]

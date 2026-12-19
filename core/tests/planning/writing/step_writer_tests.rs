@@ -221,6 +221,30 @@ fn steps_of_a_git_unit_update_its_source_by_one_crate_and_never_split() {
 }
 
 #[test]
+fn steps_of_a_group_name_a_member_the_lock_holds_twice_at_its_own_version() {
+    // Arrange
+    let mut unit = compatible(
+        "quote",
+        vec![
+            moved("quote", "1.0.40", "1.0.41"),
+            moved("syn", "2.0.119", "2.0.120"),
+        ],
+    );
+    unit.members.push(String::from("syn"));
+
+    // Act
+    let steps = writer().steps(&unit, &[]);
+
+    // Assert
+    assert_eq!(
+        steps.map(|steps| steps.apply),
+        Some(vec![run(
+            "cargo update --recursive -p quote -p syn@2.0.119"
+        )])
+    );
+}
+
+#[test]
 fn steps_of_a_group_update_every_member() {
     // Arrange
     let mut unit = compatible("serde", vec![moved("serde", "1.0.228", "1.0.229")]);

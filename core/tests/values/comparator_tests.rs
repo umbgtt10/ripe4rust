@@ -143,6 +143,26 @@ fn matches_of_a_tilde_stays_in_the_minor() {
 }
 
 #[test]
+fn matches_of_a_wildcard_after_a_caret_keeps_the_caret() {
+    // Arrange
+    let caret = comparator("^1.2.*");
+
+    // Act & Assert
+    assert!(caret.matches(&version("1.9.0")));
+    assert!(!caret.matches(&version("2.0.0")));
+}
+
+#[test]
+fn matches_of_a_wildcard_after_an_operator_keeps_the_operator() {
+    // Arrange
+    let lower_bound = comparator(">=1.2.*");
+
+    // Act & Assert
+    assert!(lower_bound.matches(&version("2.0.0")));
+    assert!(!lower_bound.matches(&version("1.1.9")));
+}
+
+#[test]
 fn matches_of_a_wildcard_minor_stays_in_the_major() {
     // Arrange
     let wildcard = comparator("1.*");
@@ -150,6 +170,16 @@ fn matches_of_a_wildcard_minor_stays_in_the_major() {
     // Act & Assert
     assert!(wildcard.matches(&version("1.7.0")));
     assert!(!wildcard.matches(&version("2.0.0")));
+}
+
+#[test]
+fn matches_of_a_wildcard_patch_stays_in_the_minor() {
+    // Arrange
+    let wildcard = comparator("1.2.*");
+
+    // Act & Assert
+    assert!(wildcard.matches(&version("1.2.9")));
+    assert!(!wildcard.matches(&version("1.3.0")));
 }
 
 #[test]

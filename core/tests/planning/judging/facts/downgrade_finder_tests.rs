@@ -17,6 +17,23 @@ use ripe4rust_core::planning::judging::facts::plan_context::PlanContext;
 use ripe4rust_core::planning::surveyed::Surveyed;
 
 #[test]
+fn of_a_unit_keeping_a_crate_at_its_version_is_none() {
+    // Arrange
+    let surveyed = surveyed();
+    let (histories, toolchain) = (histories(&surveyed), toolchain(&surveyed));
+    let context = PlanContext::new(&surveyed, &histories, &toolchain);
+
+    // Act
+    let downgrades = DowngradeFinder::new(&context).of(&compatible(
+        "widget",
+        vec![moved("widget", "1.4.0", "1.4.0")],
+    ));
+
+    // Assert
+    assert_eq!(downgrades, Vec::new());
+}
+
+#[test]
 fn of_a_unit_moving_crates_back_names_each_and_whether_it_leaves_a_yanked_release() {
     // Arrange
     let mut releases = surveyed().releases;

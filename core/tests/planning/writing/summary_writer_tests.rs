@@ -96,6 +96,25 @@ fn summary_of_a_git_unit_moves_its_crates_to_the_new_rev() {
 }
 
 #[test]
+fn summary_of_a_git_unit_of_one_crate_says_it_pulls_in() {
+    // Arrange & Act
+    let summary = SummaryWriter.summary(
+        &git(
+            "gitcore",
+            &["gitcore"],
+            vec![moved("itoa", "1.0.10", "1.0.19")],
+        ),
+        &[],
+    );
+
+    // Assert
+    assert_eq!(
+        summary,
+        "Move gitcore to git rev ce129c85, with 1 crate it pulls in"
+    );
+}
+
+#[test]
 fn summary_of_a_group_names_its_members() {
     // Arrange
     let mut unit = compatible(

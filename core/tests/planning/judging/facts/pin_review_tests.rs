@@ -70,6 +70,22 @@ fn fully_held_of_a_breaking_unit_without_pins_is_false() {
 }
 
 #[test]
+fn fully_held_of_a_compatible_unit_with_moves_left_is_false() {
+    // Arrange
+    let surveyed = surveyed();
+    let (histories, toolchain) = (histories(&surveyed), toolchain(&surveyed));
+    let context = PlanContext::new(&surveyed, &histories, &toolchain);
+    let mut unit = compatible("widget", vec![moved("widget", "1.4.0", "1.4.1")]);
+    unit.held = vec![moved("gizmo", "2.7.5", "2.7.6")];
+
+    // Act
+    let held = PinReview::new(&context).fully_held(&unit, &[]);
+
+    // Assert
+    assert!(!held);
+}
+
+#[test]
 fn fully_held_of_a_compatible_unit_with_nothing_left_is_true() {
     // Arrange
     let surveyed = surveyed();
@@ -123,6 +139,22 @@ fn pins_of_a_compatible_unit_are_the_all_pins_on_its_held_moves() {
             .collect::<Vec<_>>(),
         vec![String::from("gizmo")]
     );
+}
+
+#[test]
+fn pins_of_a_compatible_unit_from_an_all_pin_on_a_crate_it_does_not_hold_are_none() {
+    // Arrange
+    let surveyed = pinned(vec![pin("gadget", Hold::All)]);
+    let (histories, toolchain) = (histories(&surveyed), toolchain(&surveyed));
+    let context = PlanContext::new(&surveyed, &histories, &toolchain);
+    let mut unit = compatible("widget", vec![moved("widget", "1.4.0", "1.4.1")]);
+    unit.held = vec![moved("gizmo", "2.7.5", "2.7.6")];
+
+    // Act
+    let pins = PinReview::new(&context).pins(&unit);
+
+    // Assert
+    assert_eq!(pins, Vec::new());
 }
 
 #[test]
