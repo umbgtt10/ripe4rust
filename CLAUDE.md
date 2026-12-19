@@ -80,6 +80,8 @@ thresholds, the floor, the baseline -- and run in its `Stage`, which stops at th
 |---|---|
 | technology-free core | does the core stay `no_std`, dependency-free and free of technology |
 | stern4rust | do the house coding rules hold (every member) |
+| grout4rust | do the house design rules hold (every member) |
+| shuck4rust | do the house test rules hold (every member) |
 | `cargo shear` | is every declared dependency used, in the section that uses it |
 | `cargo dry4rust` | did this change add duplicated code to `core/src` or `cli/src` (floor 25) |
 | `cargo crap4rust` | is any function complex and untested (threshold 15) |
@@ -99,8 +101,8 @@ of `Path` or `extern crate std` (read with syn, so string literals are data). It
 shared with iceberg4rust, every one of those lists a constant of `xtask/src/main.rs`. It cannot see a use inside a
 macro's arguments, and a method of the core's own named like a file-system one would be reported.
 
-The stern gate runs the release on PATH, as every other gate runs its tool: `cargo stern4rust` 0.24.0 holds all
-thirty-nine of its rules here, nothing skipped and nothing unconfigured, so there is no stern baseline.
+The stern gate runs the release on PATH, as every other gate runs its tool: `cargo stern4rust` 0.29.0, `cargo grout4rust` 0.2.0 and `cargo shuck4rust` 0.2.0 hold all
+their rules here, nothing skipped and nothing unconfigured, so there is no stern baseline.
 `docs/header.txt` holds the header every `.rs` file carries, and `stern4rust.toml` names it -- in the config rather
 than the gate, so a hand-run of `cargo stern4rust` checks exactly what the gate checks.
 
@@ -132,7 +134,8 @@ streamed output says which.
 `rust-toolchain.toml` pins the compiler the gates pass with, 1.100.1; bump it in its own commit, with the gates.
 `rust-version` is the minimum a user's own toolchain needs, and moves only when the code needs it.
 
-`cargo install just`, `cargo install cargo-stern4rust --locked`, `cargo install cargo-dry4rust --locked`,
+`cargo install just`, `cargo install cargo-stern4rust --locked`, `cargo install cargo-grout4rust --locked`,
+`cargo install cargo-shuck4rust --locked`, `cargo install cargo-dry4rust --locked`,
 `cargo install cargo-crap4rust`, `cargo install cargo-twin4rust`, `cargo install cargo-iceberg4rust`,
 `cargo install --locked cargo-shear --version 1.14.0`, `cargo install --locked cargo-deny --version 0.20.2`,
 `cargo install cargo-llvm-cov` (crap4rust's coverage). Running `cargo ripe4rust` itself needs `curl` on the PATH, and
