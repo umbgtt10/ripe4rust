@@ -112,6 +112,21 @@ fn kept_of_a_version_is_whether_the_plan_s_lock_and_the_lock_now_both_hold_it() 
 }
 
 #[test]
+fn unexplained_of_a_crate_gone_at_the_version_another_crate_moved_from_is_its_removal() {
+    // Arrange
+    let changes = LockChanges::new(
+        &lock(&[("old", "1.0.0"), ("widget", "1.0.0")]),
+        &lock(&[("widget", "1.0.1")]),
+    );
+
+    // Act
+    let unexplained = changes.unexplained(&[moved("widget", "1.0.0", "1.0.1")]);
+
+    // Assert
+    assert_eq!(unexplained, vec![removed("old", "1.0.0")]);
+}
+
+#[test]
 fn unexplained_of_changes_no_applied_move_accounts_for_are_paired_by_crate() {
     // Arrange
     let changes = LockChanges::new(

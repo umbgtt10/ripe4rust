@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 use crate::support::recorded::edge;
+use crate::support::releases::date;
 use crate::support::releases::version;
+use crate::support::surveyed::at;
 use crate::support::surveyed::surveyed;
 use crate::support::units::moved;
 use crate::support::units::removed;
@@ -13,6 +15,8 @@ use ripe4rust_core::inputs::git::git_source::GitSource;
 use ripe4rust_core::inputs::locked_package::LockedPackage;
 use ripe4rust_core::inputs::resolved_dependency::ResolvedDependency;
 use ripe4rust_core::outcome::Outcome;
+use ripe4rust_core::planning::pins_and_policy::hold::Hold;
+use ripe4rust_core::planning::pins_and_policy::pin::Pin;
 use ripe4rust_core::planning::plan::Plan;
 use ripe4rust_core::planning::plan_writer::PlanWriter;
 use ripe4rust_core::planning::units::source_moves::SourceMoves;
@@ -74,6 +78,24 @@ fn plan_judges_every_unit_in_plan_order() {
             (String::from("breaking:widget"), Outcome::Ask, Some(8)),
             (String::from("rest"), Outcome::Ripe, Some(10)),
         ]
+    );
+}
+
+#[test]
+fn plan_names_a_crate_the_lock_holds_once_by_name_alone() {
+    // Arrange
+    let surveyed = surveyed();
+
+    // Act
+    let plan = PlanWriter::new(&surveyed).plan();
+
+    // Assert
+    let split = plan.units[2].steps.clone().expect("steps").split;
+    assert_eq!(
+        split[1].apply,
+        vec![Step::Run {
+            command: String::from("cargo update -p gizmo --precise 2.7.6"),
+        }]
     );
 }
 
@@ -370,5 +392,32 @@ fn plan_rows_every_advisory_no_unit_clears_against_one_crate_version_once() {
                 "RUSTSEC-2026-0002, RUSTSEC-2026-0003, which no upgrade clears"
             )],
         )]
+    );
+}
+
+#[test]
+fn plan_shares_a_crate_whose_pin_holds_only_its_line() {
+    // Arrange
+    let mut surveyed = surveyed();
+    surveyed.dependency_moves[1]
+        .moves
+        .push(moved("wasip2", "1.0.3", "1.0.4"));
+    surveyed.workspace_moves.push(removed("wasip2", "1.0.3"));
+    surveyed.policy.pins = vec![Pin {
+        name: String::from("libc"),
+        reason: String::from("a migration"),
+        review: Some(date("2027-01-31")),
+        until: None,
+        hold: Hold::Line,
+        at: at("Cargo.toml", 41),
+    }];
+
+    // Act
+    let plan = PlanWriter::new(&surveyed).plan();
+
+    // Assert
+    assert_eq!(
+        plan.shared,
+        vec![String::from("libc"), String::from("wasip2")]
     );
 }

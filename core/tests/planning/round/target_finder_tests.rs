@@ -9,6 +9,22 @@ use ripe4rust_core::planning::round::target::Target;
 use ripe4rust_core::planning::round::target_finder::TargetFinder;
 
 #[test]
+fn find_of_a_move_its_unit_does_not_split_into_is_unit_unknown() {
+    // Arrange
+    let mut plan = plan();
+    plan.units[2].splits = vec![String::from("compatible:widget/widget")];
+
+    // Act
+    let found = TargetFinder::new(&plan).find("compatible:widget/gizmo");
+
+    // Assert
+    assert_eq!(
+        found.err().map(|refused| refused.code),
+        Some(DiagnosticCode::UnitUnknown)
+    );
+}
+
+#[test]
 fn find_of_a_split_id_is_its_one_move() {
     // Arrange
     let plan = plan();

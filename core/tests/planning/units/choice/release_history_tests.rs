@@ -50,6 +50,18 @@ fn candidates_drop_yanked_pre_releases_and_what_the_toolchain_cannot_build() {
 }
 
 #[test]
+fn held_back_leaves_out_the_release_it_starts_after() {
+    // Arrange
+    let history = history();
+
+    // Act
+    let held = history.held_back(&version("1.99.1"), &version("2.1.0"), &version("1.100.0"));
+
+    // Assert
+    assert_eq!(held, Vec::<Version>::new());
+}
+
+#[test]
 fn held_back_leaves_out_what_the_next_toolchain_cannot_build_either() {
     // Arrange
     let history = history();
@@ -192,6 +204,18 @@ fn newest_in_a_line_is_its_newest_candidate() {
 
     // Assert
     assert_eq!(newest, Some(version("2.1.0")));
+}
+
+#[test]
+fn newest_matching_a_requirement_is_the_newest_release_it_admits() {
+    // Arrange
+    let requirement = Requirement::parse("~1.4").expect("a requirement");
+
+    // Act
+    let newest = history().newest_matching(&requirement);
+
+    // Assert
+    assert_eq!(newest, Some(version("1.4.0")));
 }
 
 #[test]

@@ -175,6 +175,22 @@ fn related_of_crates_staying_on_a_release_made_together_is_true() {
 }
 
 #[test]
+fn related_of_crates_where_one_requires_a_third_exactly_is_false() {
+    // Arrange
+    let (repositories, lock, histories) = (repositories(), lock(), histories());
+    let grouping = Grouping::new(&repositories, &lock, &histories);
+
+    // Act
+    let related = grouping.related(
+        &compatible("gauge", vec![moved("gauge", "0.4.1", "0.4.2")]),
+        &compatible("engine", vec![moved("engine", "0.4.1", "0.4.2")]),
+    );
+
+    // Assert
+    assert!(!related);
+}
+
+#[test]
 fn related_of_the_same_release_from_unknown_repositories_is_false() {
     // Arrange
     let (repositories, lock, histories) = (repositories(), lock(), histories());

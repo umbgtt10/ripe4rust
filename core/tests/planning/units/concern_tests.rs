@@ -62,6 +62,24 @@ fn is_cleared_by_a_move_of_another_crate_is_false() {
 }
 
 #[test]
+fn is_cleared_by_a_move_of_another_crate_off_the_yanked_version_is_false() {
+    // Arrange & Act
+    let cleared = yanked().is_cleared_by(&moved("lazy-static", "0.10.0", "0.10.1"));
+
+    // Assert
+    assert!(!cleared);
+}
+
+#[test]
+fn is_cleared_by_a_move_of_the_yanked_crate_from_another_version_is_false() {
+    // Arrange & Act
+    let cleared = yanked().is_cleared_by(&moved("spin", "0.9.8", "0.10.1"));
+
+    // Assert
+    assert!(!cleared);
+}
+
+#[test]
 fn is_cleared_by_a_move_off_a_yanked_release_is_true() {
     // Arrange & Act
     let cleared = yanked().is_cleared_by(&moved("spin", "0.10.0", "0.10.1"));

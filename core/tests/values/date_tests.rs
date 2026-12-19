@@ -10,6 +10,15 @@ fn date(text: &str) -> Date {
 }
 
 #[test]
+fn add_days_across_a_century_reaches_the_same_date() {
+    // Arrange & Act
+    let later = date("2000-03-01").add_days(36_524);
+
+    // Assert
+    assert_eq!(later, date("2100-03-01"));
+}
+
+#[test]
 fn add_days_counts_a_leap_day() {
     // Arrange & Act
     let later = date("2028-02-28").add_days(1);
@@ -37,6 +46,15 @@ fn add_days_of_a_negative_count_goes_back() {
 }
 
 #[test]
+fn add_days_reaches_the_leap_day_of_a_four_hundredth_year() {
+    // Arrange & Act
+    let later = date("2000-02-28").add_days(1);
+
+    // Assert
+    assert_eq!(later, date("2000-02-29"));
+}
+
+#[test]
 fn cmp_orders_by_year_month_then_day() {
     // Arrange
     let earlier = date("2026-10-30");
@@ -58,6 +76,18 @@ fn days_since_a_later_date_is_negative() {
 
     // Assert
     assert_eq!(days, -1);
+}
+
+#[test]
+fn days_since_across_a_century_counts_its_days() {
+    // Arrange
+    let later = date("2100-03-01");
+
+    // Act
+    let days = later.days_since(&date("2000-03-01"));
+
+    // Assert
+    assert_eq!(days, 36_524);
 }
 
 #[test]
@@ -184,6 +214,36 @@ fn parse_of_a_month_thirteen_fails() {
 
     // Assert
     assert!(parsed.is_err());
+}
+
+#[test]
+fn parse_of_a_one_digit_month_fails() {
+    // Arrange & Act
+    let parsed = Date::parse("2026-1-19");
+
+    // Assert
+    assert_eq!(
+        parsed,
+        Err(ParseFailure {
+            text: String::from("2026-1-19"),
+            expected: "a date, YYYY-MM-DD",
+        })
+    );
+}
+
+#[test]
+fn parse_of_a_thirty_first_in_a_thirty_day_month_fails() {
+    // Arrange & Act
+    let parsed = Date::parse("2026-04-31");
+
+    // Assert
+    assert_eq!(
+        parsed,
+        Err(ParseFailure {
+            text: String::from("2026-04-31"),
+            expected: "a date, YYYY-MM-DD",
+        })
+    );
 }
 
 #[test]

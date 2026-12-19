@@ -84,6 +84,18 @@ fn is_empty_of_none_is_true() {
 }
 
 #[test]
+fn is_well_formed_of_a_hyphenated_identifier_is_true() {
+    // Arrange
+    let hyphenated = PreRelease::new("alpha-1");
+
+    // Act
+    let well_formed = hyphenated.is_well_formed();
+
+    // Assert
+    assert!(well_formed);
+}
+
+#[test]
 fn is_well_formed_of_an_empty_identifier_is_false() {
     // Arrange & Act
     let well_formed = PreRelease::new("rc..1").is_well_formed();
@@ -99,4 +111,16 @@ fn is_well_formed_of_dotted_identifiers_is_true() {
 
     // Assert
     assert!(well_formed);
+}
+
+#[test]
+fn partial_cmp_of_an_earlier_pre_release_is_less() {
+    // Arrange
+    let earlier = PreRelease::new("alpha");
+
+    // Act
+    let ordering = earlier.partial_cmp(&PreRelease::new("beta"));
+
+    // Assert
+    assert_eq!(ordering, Some(Ordering::Less));
 }
